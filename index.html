@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="我从事网络安全研究，关注数字签名、身份认证与安全协议。这里记录了我在阅读密码学标准时遇到的问题。">
+  <meta name="theme-color" content="#fbfcfa">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='10' fill='%231747bb'/%3E%3Cpath d='M8 29C8 20 29 25 29 11C29 2 6 22 12 31C18 40 40 27 35 20C30 12 8 21 8 29Z' stroke='white' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+  <title>苏凯林 · Kailin Su · 密码学与网络安全</title>
+  <style>
+:root {
+  --page:#fbfcfa; --panel:#fff; --ink:#162439; --muted:#495d72;
+  --faint:#5a6a7f; --hair:#dce2e7; --edge:#bdc9db;
+  --blue:#2357be; --primary:#204eb0; --tint:#e7eefb; --hot:#ee7244;
+  --header:5.3rem;
+  --serif:Georgia, "Noto Serif SC", "Songti SC", STSong, SimSun, serif;
+  --sans:"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  --mono:Consolas,Menlo,monospace;
+  background:var(--page);color:var(--ink);font-family:var(--sans);
+  color-scheme:light;scroll-behavior:smooth;scroll-padding-top:var(--header);
+}
+html[data-theme="night"] {
+  --page:#0c1728;--panel:#132338;--ink:#eef4fd;--muted:#bfccdd;
+  --faint:#a2b5ce;--hair:#263a55;--edge:#485d78;--blue:#94bdff;
+  --primary:#3565c9;--tint:#21375b;--hot:#ff9f70;color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body,p,h1,h2,h3,figure{margin:0}
+::selection{background:#cddffc;color:#11254d}
+button,a {font:inherit;color:inherit;background:none;border:0;text-decoration:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+button{display:inline-flex;align-items:center;justify-content:center;gap:.55rem}
+button,a{touch-action:manipulation}
+[hidden]{display:none!important}
+.btn[data-github] svg,.links a svg:last-child{width:1rem;height:1rem}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:4px}
+svg{display:block;width:1.24rem;height:1.24rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
+.symbols{position:absolute;width:0;height:0;pointer-events:none}
+canvas{display:block;width:100%;height:auto}
+.wrap{width:min(84%,74rem);margin-inline:auto}
+.skip{position:fixed;z-index:20;padding:.9rem;top:-10rem;left:2rem;background:var(--panel)}
+.skip:focus{top:1rem}
+header{position:sticky;top:0;z-index:6;background:var(--page)}
+header.stuck{box-shadow:0 1px 0 var(--hair)}
+.top,.brand,nav,.tools,.actions,.chapter-head,.layouts,footer,.scene-controls,.note-entry{display:flex;align-items:center}
+.top{height:var(--header);border-bottom:1px solid var(--hair);justify-content:space-between;position:relative}
+.stuck .top{border-color:transparent}
+.brand{gap:.75rem;font:700 1.48rem/1.1 var(--serif);letter-spacing:-.045em}
+#nameplate{max-width:22vw;overflow-wrap:anywhere}
+.logo{width:2.48rem;height:2.3rem;color:var(--blue)}
+nav{gap:clamp(1.4rem,3vw,3rem);height:100%;margin-left:auto}
+nav a,.tools,.btn{font-size:.97rem;font-weight:550}
+nav a{position:relative;display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted)}
+nav a[aria-current],nav a:hover,.tools button:hover,footer a:hover{color:var(--blue)}
+nav a[aria-current]::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2.5px;border-radius:2px;background:currentColor}
+.tools{gap:1.15rem;margin-left:clamp(2.8rem,5.8vw,5.8rem)}
+#language{min-height:2.7rem;font-size:.93rem;font-weight:600;gap:.45rem}
+.rule{width:1px;height:1.12rem;background:var(--hair)}
+.square{width:2.4rem;height:2.4rem;border-radius:6px}
+#theme{margin-inline:-.5rem}
+#menu{display:none}
+.hero{display:grid;grid-template-columns:43% 57%;position:relative;align-items:center;padding-block:clamp(2rem,3.6vw,3.4rem) clamp(2rem,3.9vw,3.6rem)}
+.intro{z-index:1;position:relative;padding-block:1.3rem;pointer-events:none}
+.intro>*{pointer-events:auto}
+.kicker,.reading-meta{display:flex;align-items:center;gap:.7rem;font-weight:550;color:var(--blue);font-size:.94rem;letter-spacing:.1em}
+.kicker::before{content:"";width:1.9rem;height:2px;background:var(--blue)}
+h1,h2,.project-title,.article-title,.about-text strong{font-family:var(--serif)}
+h1{font-size:clamp(2.7rem,4.45vw,4.06rem);font-weight:700;letter-spacing:-.054em;line-height:1.27;margin-top:1.24rem;text-wrap:balance}
+#name{white-space:normal;overflow-wrap:anywhere}
+.period{color:var(--hot);font-family:Georgia,serif;margin-left:.065em}
+html[lang="zh-CN"] h1.long{font-size:clamp(2.16rem,4vw,3.64rem)}
+#bio,.about-text,.article-body{font-size:clamp(1.04rem,1.3vw,1.15rem);line-height:1.95;color:var(--muted)}
+#bio{max-width:25em;margin:1.3rem 0 0;letter-spacing:.018em;text-wrap:balance}
+.actions{gap:1rem;flex-wrap:wrap;margin-top:2rem}
+.btn{min-height:3rem;padding:.75rem 1.48rem;border:1px solid var(--edge);border-radius:.48rem;line-height:1.4;transition:background .2s,color .2s,border-color .2s}
+.btn.primary{color:white;background:var(--primary);border-color:var(--primary)}
+.btn:hover,.square:hover{background:var(--tint);color:var(--blue);border-color:var(--blue)}
+.primary:hover{background:#163f98;color:white;border-color:#163f98}
+.view{position:relative;width:100%;margin-inline-start:2.4%;pointer-events:none}
+#knot{aspect-ratio:8/5}
+.scene-controls{position:absolute;bottom:.5rem;right:5.8%;gap:.12rem;pointer-events:auto}
+.scene-controls button{height:2rem;min-width:1.45rem}
+.scene-controls button::after{content:"";width:.51rem;height:.51rem;border-radius:10px;background:var(--edge);transition:width .25s}
+.scene-controls button[aria-pressed=true]::after{width:1.45rem;background:var(--blue)}
+.scene-controls button:hover::after{background:var(--blue)}
+.chapter{border-top:1px solid var(--hair);padding:2.75rem 0 4.2rem}
+h2{font-weight:700;line-height:1.4;font-size:clamp(1.75rem,2.25vw,2.1rem);letter-spacing:-.02em}
+.chapter-head{justify-content:space-between;margin-bottom:1.62rem}
+.layouts{gap:.25rem;color:var(--faint)}
+.layouts .square[aria-pressed=true]{color:var(--blue);background:var(--tint)}
+.layouts .square svg{width:1.18rem}
+.projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(1.35rem,2vw,2rem)}
+.project{display:block;text-align:left;min-width:0}
+.cover{display:block;overflow:hidden;border-radius:.7rem;isolation:isolate;background:#cdddea;position:relative}
+.cover canvas{aspect-ratio:1.72;transition:transform .5s cubic-bezier(.22,.64,.27,1)}
+.project:hover .cover canvas{transform:scale(1.04)}
+.project-copy,.project-title,.summary{display:block}
+.project-title svg{color:var(--blue);transition:transform .2s}
+.project:hover .project-title svg{transform:translateX(.22rem)}
+.project-title{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:1.12rem;font-size:clamp(1.2rem,1.62vw,1.5rem);font-weight:700;letter-spacing:-.015em;line-height:1.5}
+.summary{font-size:1rem;line-height:1.85;color:var(--muted);margin-top:.55rem}
+.project:hover .project-title,.note-entry:hover .note-title{color:var(--blue)}
+.projects.list{grid-template-columns:1fr;gap:0}
+.list .project{display:grid;grid-template-columns:minmax(10rem,22%) auto;gap:2.15rem;align-items:center;padding:1.5rem 0;border-bottom:1px solid var(--hair)}
+.list .project:first-child{padding-top:0}
+.list .project:last-child{border:none;padding-bottom:0}
+.list .project-title{margin-top:0}
+.side{display:grid;grid-template-columns:32% 1fr;align-items:start}
+.note-entry{width:100%;display:grid;grid-template-columns:8.65rem 1fr 1.5rem;text-align:left;padding:1.7rem 0;border-bottom:1px solid var(--hair);gap:.75rem}
+.note-entry:first-child{padding-top:.5rem}
+.note-entry:last-child{padding-bottom:0;border:0}
+.note-entry .standard{font:500 .95rem var(--mono);color:var(--blue);overflow-wrap:anywhere}
+.note-entry svg{color:var(--faint)}
+.note-title{font-size:1.13rem;line-height:1.6;font-weight:550;transition:color .15s}
+.about-text{max-width:41em}
+.about-text p+p{margin-top:.68rem}
+.links{display:flex;flex-wrap:wrap;gap:0 1.3rem}
+.mail-link{display:inline-flex;align-items:center;gap:.46rem;color:var(--blue);text-align:left;margin-top:1rem;overflow-wrap:anywhere;max-width:100%;font-weight:550}
+.mail-link:hover span{text-decoration:underline;text-underline-offset:.22rem}
+footer{gap:1.2rem;border-top:1px solid var(--hair);padding:1.7rem 0 2rem;justify-content:space-between;color:var(--faint);font-size:.9rem;line-height:1.6}
+html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}
+dialog{border:none;max-width:min(43rem,94%);width:100%;max-height:88vh;max-height:88dvh;padding:0;background:var(--panel);color:var(--ink);border-radius:1rem;box-shadow:0 22px 110px #0a15363d;overscroll-behavior:contain}
+dialog::backdrop{background:#0c213d66;backdrop-filter:blur(5px)}
+.dismiss{float:right;position:sticky;top:1rem;z-index:1;margin:1rem 1rem -4rem 0;background:var(--page);border:1px solid var(--hair);border-radius:50%}
+article{padding:3.1rem}
+.article-title{font-size:clamp(1.65rem,2.4vw,2.1rem);margin:.75rem 0 1.5rem;line-height:1.4;letter-spacing:-.025em}
+.article-body{font-size:1.05rem;line-height:1.95;overflow-wrap:anywhere}
+.article-body p+p{margin-top:1.1rem}
+.article-body canvas{margin-bottom:1.45rem;border-radius:.6rem;aspect-ratio:1.72}
+.article-body h3{font-size:1.12rem;color:var(--ink);margin:1.4rem 0 .3rem}
+.article-body h3+p{margin-top:0}
+.article-body a{overflow-wrap:anywhere;color:var(--blue);text-decoration:underline;text-underline-offset:.18rem}
+#reader[data-kind="contact"]{max-width:min(34rem,94%)}
+#reader .btn{padding-inline:1rem;font-size:.93rem}
+#reader .actions{margin-top:1.45rem;gap:.75rem}
+.notice{color:var(--faint);font-size:.88rem;margin-top:1.5rem}
+#status{font-size:.92rem;color:var(--blue)}
+:lang(en) .kicker,:lang(en) .reading-meta{letter-spacing:.035em}
+:lang(en) h1{letter-spacing:-.055em;line-height:1.12}
+:lang(en) #name{display:block}
+:lang(en) .period{display:none}
+:lang(en) #bio,:lang(en) .summary,:lang(en) .about-text,:lang(en) .article-body{line-height:1.7;letter-spacing:0}
+:lang(en) #bio{text-wrap:pretty}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+:lang(en) .kicker{font-size:clamp(.82rem,1.12vw,.97rem)}
+#reader .btn{max-width:100%;overflow-wrap:anywhere}
+.article-title{overflow-wrap:anywhere}
+:lang(en) h1.long{font-size:clamp(2.45rem,4.2vw,3.87rem)}
+@media(max-height:820px) and (min-width:950px){
+  .hero{padding-block:1.6rem 2.2rem}
+  .chapter{padding-top:2.2rem}
+}
+:lang(en) .btn{padding-inline:1.2rem}
+@media(max-width:1100px){
+  .wrap{width:88%}.hero{grid-template-columns:45% 55%}.tools{margin-left:3rem;gap:.85rem}
+  .chapter{padding-block:2.4rem 3.2rem}.side{grid-template-columns:27% 1fr}
+}
+@media(max-width:880px){
+  :root{--header:4.6rem}.wrap{width:90%}
+  .brand{font-size:1.25rem;gap:.5rem}.logo{width:2.2rem}.tools{margin-left:1.9rem}
+  nav{gap:1.5rem}nav a{font-size:.92rem}
+  .hero{grid-template-columns:47% 53%;padding:1.7rem 0 2rem}
+  h1{font-size:4.95vw}.btn{padding:.72rem 1.05rem;font-size:.91rem}
+  .view{width:102%;margin-left:0}.kicker{font-size:.86rem}.actions{margin-top:1.4rem;gap:.7rem}
+  .summary{line-height:1.72}
+  .side{grid-template-columns:24% 1fr}.note-entry{grid-template-columns:6.8rem 1fr 1.3rem}
+}
+@media(max-width:750px){
+  :root{--header:4.3rem}.wrap{width:88%}.brand{font-size:1.33rem}
+  #nameplate{max-width:39vw;font-size:clamp(1rem,4.6vw,1.35rem)}
+  html[lang="zh-CN"] h1.long{font-size:clamp(1.91rem,8.45vw,3rem)}
+  #menu{display:inline-flex;margin-right:-.5rem}.tools{gap:.9rem;margin-left:auto}
+  nav{display:none;position:absolute;top:100%;left:0;right:0;height:auto;flex-direction:column;align-items:stretch;gap:0;margin:0;background:var(--panel);border-radius:0 0 .65rem .65rem;border:1px solid var(--hair);box-shadow:0 20px 40px #14224214}
+  nav.open{display:flex}nav a{height:auto;justify-content:flex-start;font-size:1rem;padding:.95rem 1.4rem}nav a[aria-current]::after{content:none}
+  .hero{grid-template-columns:1fr;padding:2.8rem 0 1.3rem}
+  .intro{padding:0}h1{font-size:clamp(2rem,8.5vw,3.2rem);margin-top:.9rem}
+  :lang(en) h1.long{font-size:clamp(1.95rem,8.3vw,3.05rem)}
+  :lang(en) #name{display:inline} :lang(en) .period{display:inline}
+  .kicker{letter-spacing:.06em}:lang(en) .kicker{letter-spacing:.01em}.kicker::before{width:1.6rem}
+  #bio{font-size:1.02rem;margin-top:1rem;max-width:32em;line-height:1.85}
+  .btn{min-height:2.85rem;padding:.72rem 1.22rem}
+  .view{width:106%;margin:.7rem -3% 0;max-width:35rem;justify-self:center}
+  .scene-controls{position:static;justify-content:center;margin-top:.15rem}
+  .scene-controls button{min-width:2rem;min-height:2.25rem}
+  .projects{grid-template-columns:1fr;row-gap:2rem}
+  .chapter{padding:2rem 0 2.6rem}.chapter-head{margin-bottom:1.2rem}
+  h2{font-size:1.6rem}.project-title{font-size:1.35rem}
+  .summary{margin-top:.44rem}.side{display:block}.side h2{margin-bottom:1.38rem}
+  .list .project{grid-template-columns:24% auto;gap:1rem;padding:1.15rem 0}
+  .list .cover canvas{aspect-ratio:1;object-fit:cover}
+  .list .summary{display:none}.list .project-title{font-size:1.1rem}
+  .note-entry{grid-template-columns:1fr auto;gap:.5rem 1rem;padding:1.25rem 0}
+  .note-entry .standard{font-size:.88rem}.note-title{grid-column:1;font-size:1.06rem}
+  .note-entry svg{grid-column:2;grid-row:1/3}
+  footer{flex-wrap:wrap;gap:.8rem}
+  article{padding:2.45rem 1.4rem 2rem}.reading-meta{font-size:.88rem;padding-right:2rem}
+  .article-body{font-size:1rem}.dismiss{top:.7rem;margin:.7rem .7rem -3.7rem 0}
+}
+@media(max-width:390px){
+  .tools{gap:.6rem}.brand{font-size:1.15rem}.logo{width:1.85rem}.btn,:lang(en) .btn{padding-inline:.82rem}
+  .actions{gap:.58rem}
+}
+@media(prefers-reduced-motion:reduce){
+  :root{scroll-behavior:auto}*,*::before,*::after{transition:none!important}
+}
+@media print{
+  :root,html[data-theme="night"]{--ink:#111;--blue:#123e7a;--muted:#243242;--panel:white;--page:white;color-scheme:light}
+  *{box-shadow:none!important}header,.tools,.layouts,.actions,.scene-controls,.dismiss,.skip{display:none}
+  html:has(dialog[open]),body:has(dialog[open]){height:auto;overflow:visible;scrollbar-gutter:auto}
+  body:has(dialog[open])>*:not(dialog){display:none!important}
+  dialog[open]{display:block;position:static;margin:0;width:100%;max-width:none;max-height:none;overflow:visible;border:0}
+  dialog::backdrop{background:none;backdrop-filter:none}
+  article{padding:0}.article-body{font-size:11pt;line-height:1.6}
+  .article-title{font-size:20pt}.article-body h3{font-size:13pt;break-after:avoid}
+  .article-body p,.project,.note-entry{break-inside:avoid}.article-body canvas{max-width:12cm}
+  @page{margin:18mm}
+}
+
+</style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols" width="0" height="0">
+    <symbol id="icon-logo" viewBox="0 0 48 44">
+      <g stroke-width="4.2" fill="none">
+        <path d="M29 24C43 5 19-7 16 14S50 48 44 28C39 11-1 14 5 33C10 47 25 34 29 24Z"/>
+        <path style="stroke:var(--page)" stroke-width="8" d="M26 28Q31 22 32 17M16 13Q15 18 18 23M19 36Q23 33 25 30"/>
+        <path d="M26 28Q31 22 32 17M16 13Q15 18 18 23M19 36Q23 33 25 30"/>
+      </g>
+    </symbol>
+    <symbol id="icon-out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="icon-more" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-3 18"/></symbol>
+    <symbol id="icon-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c-5.8 5.7-5.8 13.3 0 19 5.8-5.7 5.8-13.3 0-19Z"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.9 13.4A9 9 0 0 1 10.6 3.1a9 9 0 1 0 10.3 10.3Z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
+    <symbol id="icon-doc" viewBox="0 0 24 24"><path d="M13.7 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9.3Z"/><path d="M13 3v7h7M8 13h8m-8 4h6"/></symbol>
+    <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx=".8"/><rect x="14" y="3" width="7" height="7" rx=".8"/><rect x="3" y="14" width="7" height="7" rx=".8"/><rect x="14" y="14" width="7" height="7" rx=".8"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.8M3 12h.8M3 19h.8"/></symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><path d="M9 5V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><rect x="3" y="8" width="13" height="14" rx="2"/></symbol>
+    <symbol id="icon-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-3M6 14h12v7H6zM17 11h1"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 5Q8 2 2 4v15q6-2 10 1 4-3 10-1V4q-6-2-10 1Zm0 0v15"/></symbol>
+  </svg>
+  <a href="#home" class="skip" data-text="skip">跳到正文</a>
+  <header>
+    <div class="wrap top">
+      <a href="#home" class="brand"><svg class="logo" aria-hidden="true"><use href="#icon-logo"/></svg><span id="nameplate"></span></a>
+      <nav id="nav" data-label="navigation">
+        <a href="#home" data-text="home" aria-current="location"></a>
+        <a href="#research" data-text="research"></a>
+        <a href="#journal" data-text="journal"></a>
+        <a href="#about" data-text="about"></a>
+      </nav>
+      <div class="tools">
+        <button id="language" data-label="language"><svg aria-hidden="true"><use href="#icon-globe"/></svg><span data-text="lang"></span></button>
+        <span class="rule" aria-hidden="true"></span>
+        <button id="theme" class="square"></button>
+        <button id="menu" data-label="menu" class="square" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true"><use href="#icon-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="home" class="wrap hero" aria-labelledby="greeting">
+      <div class="intro">
+        <div class="kicker" id="field"></div>
+        <h1 id="greeting"><span data-text="hello"></span><span id="name"></span><span class="period" aria-hidden="true">.</span></h1>
+        <p id="bio"></p>
+        <div class="actions">
+          <button class="btn primary" data-open="cv"><svg aria-hidden="true"><use href="#icon-doc"/></svg><span data-text="cv"></span></button>
+          <a class="btn" data-github hidden target="_blank" rel="noopener noreferrer">GitHub<svg aria-hidden="true"><use href="#icon-out"/></svg></a>
+        </div>
+      </div>
+      <div class="view">
+        <canvas id="knot" role="img" width="1600" height="1000"></canvas>
+        <div class="scene-controls" role="group" data-label="scenes">
+          <button data-scene="0" aria-pressed="true"></button>
+          <button data-scene="1" aria-pressed="false"></button>
+          <button data-scene="2" aria-pressed="false"></button>
+        </div>
+      </div>
+    </section>
+    <section id="research" class="wrap chapter" aria-labelledby="work-heading">
+      <div class="chapter-head">
+        <h2 id="work-heading" data-text="research"></h2>
+        <div class="layouts" role="group" data-label="display">
+          <button class="square" data-view="grid" data-label="grid" aria-pressed="true"><svg aria-hidden="true"><use href="#icon-grid"/></svg></button>
+          <button class="square" data-view="list" data-label="list" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-list"/></svg></button>
+        </div>
+      </div>
+      <div id="projects" class="projects"></div>
+    </section>
+    <section id="journal" class="wrap chapter side" aria-labelledby="journal-heading">
+      <h2 id="journal-heading" data-text="journal"></h2>
+      <div id="notes"></div>
+    </section>
+    <section id="about" class="wrap chapter side" aria-labelledby="about-heading">
+      <h2 id="about-heading" data-text="about"></h2>
+      <div class="about-text">
+        <p id="story"></p><p id="invitation"></p>
+        <div class="links">
+          <a class="mail-link" data-github hidden target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-code"/></svg><span id="account"></span><svg aria-hidden="true"><use href="#icon-out"/></svg></a>
+          <button class="mail-link" data-open="contact" hidden><svg aria-hidden="true"><use href="#icon-mail"/></svg><span id="email"></span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span id="copyright"></span><a href="#home" data-text="top"></a></footer>
+  <dialog id="reader" aria-labelledby="reader-title" aria-modal="true">
+    <button class="square dismiss" data-label="close"><svg aria-hidden="true"><use href="#icon-x"/></svg></button>
+    <article id="article"></article>
+  </dialog>
+  <noscript>请启用 JavaScript 查看个人主页。 Please enable JavaScript to see this profile.</noscript>
+  <script>
+  "use strict";
+  const profile = /*PROFILE-BEGIN*/{
+  "name": [
+    "苏凯林",
+    "Kailin Su"
+  ],
+  "email": "",
+  "github": "SKL-521",
+  "field": [
+    "密码学与网络安全",
+    "Cryptography & Network Security"
+  ],
+  "intro": [
+    "我从事网络安全研究，关注数字签名、身份认证与安全协议。这里记录了我在阅读密码学标准时遇到的问题。",
+    "I study digital signatures, authentication and secure protocols. Here I share the questions that come up as I read cryptography and network security standards."
+  ],
+  "about": [
+    "我的专业是密码学。我喜欢从日常的网络通信中寻找研究问题。比如，打开一个网页时，浏览器怎么知道网络另一端真的是我要访问的网站？沿着这个问题往下追，就会遇到证书中的名字、签名覆盖的数据，以及通信双方各自保留的握手记录。",
+    "My field is cryptography. When I open a web page, how does my browser know it is talking to the site I intended to visit? Following that question leads me to the names in certificates, the data covered by signatures and the handshake transcripts kept by both peers."
+  ],
+  "interests": [
+    "数字签名、身份认证与安全协议",
+    "Digital signatures, authentication and secure protocols"
+  ],
+  "invitation": [
+    "欢迎和我交流密码学与网络安全研究，也欢迎分享你对这些标准的理解。",
+    "I welcome conversations about cryptography, network security and how to read the standards behind them."
+  ],
+  "sample": false,
+  "projects": [
+    {
+      "art": "seal",
+      "year": "",
+      "category": [
+        "公钥密码学",
+        "Public-key cryptography"
+      ],
+      "title": [
+        "数字签名",
+        "Digital signatures"
+      ],
+      "summary": [
+        "一份文档经过多次修订，如何确定签名对应的版本和签名者？",
+        "After several revisions of a document, how can we tell which version was signed and by whom?"
+      ],
+      "paragraphs": [
+        [
+          "设想一份报告有初稿和修订稿，两份文件的标题完全相同。要解释一次验签的结果，首先要弄清签名覆盖了哪些数据，文件名本身并不能回答这个问题。",
+          "Imagine a draft and a revised report with identical titles. To interpret a signature, we first need to identify exactly which data it covers. The filename alone tells us very little."
+        ],
+        [
+          "我关注签名的两个环节。一个是签名时如何确定消息的表示，另一个是验证时如何把公钥与预期的签名者联系起来。两者共同决定了我们能从验签结果中读出什么。",
+          "I am interested in how a message is represented when signed and how a verifier associates a public key with the expected signer. Together, these determine what a verification result can tell us."
+        ]
+      ]
+    },
+    {
+      "art": "identity",
+      "year": "",
+      "category": [
+        "信任与身份",
+        "Trust and identity"
+      ],
+      "title": [
+        "身份认证",
+        "Authentication"
+      ],
+      "summary": [
+        "从地址栏里的域名到证书中的公钥，浏览器如何确认对方的身份？",
+        "How does a browser connect the domain in its address bar to the public key in a certificate?"
+      ],
+      "paragraphs": [
+        [
+          "访问一个网站时，网址给出了用户预期访问的服务名称。服务器也会在证书中提供一组标识。浏览器需要判断这两者能否匹配，还要检查证书的信任路径。",
+          "The URL gives the browser a name for the service the user wants to reach. The server presents identifiers in its certificate. The browser checks for a match and validates a certification path."
+        ],
+        [
+          "我关心认证过程中每一项判断的依据。预期的名称从哪里来？谁为名称和公钥之间的关系背书？通信对端又怎样证明自己掌握相应的私钥？",
+          "Where does the expected name come from? Who vouches for the link between that name and a key? How does the peer demonstrate possession of the corresponding private key? These are the questions I follow through an authentication protocol."
+        ]
+      ]
+    },
+    {
+      "art": "protocol",
+      "year": "",
+      "category": [
+        "网络通信",
+        "Network communication"
+      ],
+      "title": [
+        "安全协议",
+        "Secure protocols"
+      ],
+      "summary": [
+        "以 TLS 1.3 为例，理解身份认证、密钥协商与握手确认如何配合。",
+        "TLS 1.3 offers a way to study how authentication, key agreement and handshake confirmation fit together."
+      ],
+      "paragraphs": [
+        [
+          "浏览器和服务器各自维护一份握手记录。即使双方最终选择了相同的参数，它们对协商过程的记录也一致吗？",
+          "A browser and a server each keep a transcript of the handshake. Even when they agree on the final parameters, do they also agree on the sequence of messages that led to that choice?"
+        ],
+        [
+          "我关注协议里不同消息的分工。以基于证书的 TLS 1.3 握手为例，可以沿着消息顺序，观察证书、签名和 Finished 消息分别为接收方提供了什么证据。",
+          "I study the roles of individual protocol messages. In a certificate-based TLS 1.3 handshake, we can follow the messages in order and ask what evidence the certificate, the signature and the Finished message each provide."
+        ]
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "date": "FIPS 186-5",
+      "url": "https://csrc.nist.gov/pubs/fips/186-5/final",
+      "title": [
+        "验签通过，能说明文件来自谁吗？",
+        "What does a valid signature tell us about the signer?"
+      ],
+      "paragraphs": [
+        [
+          "收到一份带签名的报告时，先找出签名覆盖的数据、随附的签名和用于验证的公钥。",
+          "When reading a signed report, start by identifying the data covered by the signature, the signature itself and the public key used for verification."
+        ],
+        [
+          "验签成功说明签名与这份数据及这把公钥相符。要进一步把签名归于某个具体的人或机构，还需要可靠的依据，把验签公钥与那个身份联系起来。",
+          "Successful verification links the signature to those data and that public key. Attributing it to a particular person or institution also requires a trustworthy link between the verification key and that identity."
+        ],
+        [
+          "读数字签名标准时，可以在纸上分两栏记录。左边写验签算法的输入，右边写每项输入的来源。写到公钥那一行时，再问一句，我为什么相信它属于这位签名者？",
+          "One useful reading exercise is to list the inputs to the verifier in one column and the source of each input in another. At the row for the public key, ask why you trust that key to belong to the signer."
+        ]
+      ]
+    },
+    {
+      "date": "RFC 9525",
+      "url": "https://www.rfc-editor.org/rfc/rfc9525.html#section-6",
+      "title": [
+        "证书链验证通过，为什么还要核对域名？",
+        "Why check the hostname after validating a certificate chain?"
+      ],
+      "paragraphs": [
+        [
+          "假设浏览器要访问 lab.example，服务器出示的证书却只列出了 mail.example。两个名字都属于同一个机构，也指向同一台服务器。这样的证书适用于这次访问吗？",
+          "Suppose the browser wants to visit lab.example and the certificate lists only mail.example. Both names belong to the same institution and point to the same machine. Does the certificate identify the service the browser requested?"
+        ],
+        [
+          "证书路径验证通过，说明按照当前的信任配置可以接受证书中身份与公钥的绑定。另一个独立的问题是，证书中的标识能否匹配这次访问所期待的服务名称。在这个例子里，两个名称并不匹配。",
+          "A valid certification path supports the binding in the certificate under the applicable trust policy. A separate step checks whether an identifier in that certificate matches the intended service. The two names in this example do not match."
+        ],
+        [
+          "RFC 9525 第 6 节把核对过程分成几步。客户端先根据访问目标独立确定预期标识，再与服务端提供的标识进行比较。这个顺序解释了为什么地址栏里的名称如此重要。",
+          "Section 6 of RFC 9525 starts with the client constructing its reference identifiers independently of the server. Only then does it compare them with what the server presents. That order explains the importance of the name in the address bar."
+        ]
+      ]
+    },
+    {
+      "date": "RFC 8446",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.4",
+      "title": [
+        "TLS 1.3 的 Finished 消息确认了什么？",
+        "What does the Finished message confirm in TLS 1.3?"
+      ],
+      "paragraphs": [
+        [
+          "把一次 TLS 1.3 握手画成两列，左边是客户端，右边是服务器。每交换一条握手消息，就在两侧标记各自已经纳入记录的内容。",
+          "Draw a TLS 1.3 handshake in two columns, with the client on the left and the server on the right. After each handshake message, mark what each side has incorporated into its transcript."
+        ],
+        [
+          "发送 Finished 时，发送方用对应的完成密钥和此前握手记录的摘要计算验证数据。接收方根据自己保存的记录和相应密钥独立计算，并核对收到的值。",
+          "To send Finished, a peer computes verification data using its finished key and the transcript hash up to that point. The recipient independently computes the expected value from its own transcript and the corresponding key."
+        ],
+        [
+          "因此，核对的内容包括此前的握手记录和相关密钥。再看时序图还会发现，双方发出 Finished 的时刻不同，各自覆盖的握手记录也有不同的截止点。",
+          "The check provides evidence about both the preceding handshake and the associated keys. The two Finished messages are sent at different points, so each covers a transcript ending at a different point in the exchange."
+        ]
+      ]
+    }
+  ]
+}/*PROFILE-END*/;
+  
+// 用曲线绘制交互插图，所有图形都能离线显示。
+const Art = (() => {
+  const pi=Math.PI, tau=pi*2, sin=Math.sin, cos=Math.cos;
+  function paper(canvas,w,h){
+    const c=canvas.getContext('2d');
+    c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+    c.clearRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';
+    return c;
+  }
+  function line(c,points,color,width=1,closed=false){
+    c.beginPath();c.moveTo(...points[0]);
+    for(let i=1;i<points.length;i++)c.lineTo(...points[i]);
+    if(closed)c.closePath();
+    c.lineWidth=width;c.strokeStyle=color;c.stroke();
+  }
+  function dot(c,x,y,r,color){
+    c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,tau);c.fill();
+  }
+  function oval(c,x,y,a,b,angle,color,width=1){
+    c.strokeStyle=color;c.lineWidth=width;c.beginPath();
+    c.ellipse(x,y,a,b,angle,0,tau);c.stroke();
+  }
+  function gradient(c,a,b,colors) {
+    const g=c.createLinearGradient(...a,...b);
+    colors.forEach(([p,v])=>g.addColorStop(p,v));return g;
+  }
+  function ring(c,x,y,r,n,step,col){
+    for(let j=0;j<n;j++){
+      const a=tau*j/n,len=j%step===0?10:3;
+      line(c,[[x+cos(a)*r,y+sin(a)*r],[x+cos(a)*(r+len),y+sin(a)*(r+len)]],col,j%step===0?1.6:1);
+    }
+  }
+  function grid(c,w,h,ink,step,fade=false){
+    c.save();
+    for(let y=0;y<=h;y+=step)for(let x=0;x<=w;x+=step){
+      if(fade)c.globalAlpha=Math.max(0,1-Math.pow(Math.hypot((x-w/2)/(w*.52),(y-h/2)/(h*.54)),3));
+      dot(c,x,y,.96,ink);
+    }
+    c.restore();
+  }
+  function cross(c,x,y,s,color){
+    line(c,[[x-s,y],[x+s,y]],color);line(c,[[x,y-s],[x,y+s]],color);
+  }
+  function orbit(c,mode,night) {
+    const ink=night?'#82a4da77':'#6183c05c',tint=night?'#80a9df44':'#3564ad36';
+    const blue=night?'#a6d8ff':'#235ec9',orange=night?'#ffac68':'#fb672b';
+    grid(c,800,500,night?'#869dcb87':'#7e98c779',16,true);
+    c.save();c.translate(395,248);
+    const a=-.32+mode*.18;
+    oval(c,0,0,356,132,a,ink,.85);
+    c.setLineDash([3,6]);oval(c,0,0,366,152,a,tint);
+    oval(c,0,0,263,214,.22,ink,.85);
+    line(c,[[-339,0],[339,0]],tint);
+    c.setLineDash([]);ring(c,0,0,217,180,9,ink);
+    for(const [x,y] of [[-297,-139],[288,-165],[-267,173],[306,113]])cross(c,x,y,5,ink);
+    for(const [ang,color,size] of [[.29,orange,6],[2.83,blue,4.6],[3.7,orange,4],[5.24,blue,3.8],[1.26,orange,3.8]]){
+      const t=ang+mode*.24, x=356*cos(t)*cos(a)-132*sin(t)*sin(a),y=356*cos(t)*sin(a)+132*sin(t)*cos(a);
+      dot(c,x,y,size,color);oval(c,x,y,size+5,size+5,0,color+'88',.8);
+    }
+    c.restore();
+  }
+  // 将空间曲线投影到平面。按深度绘制表面色带、经线和纬线。
+  function knot(canvas,mode,night){
+    const c=paper(canvas,800,500);
+    orbit(c,mode,night);
+    const parts=480, width=[41,27,44][mode];
+    function curve(t){
+      let x=sin(t)+2*sin(2*t),y=cos(t)-2*cos(2*t),z=-sin(3*t);
+      if(mode===1){
+        const r=2+.65*cos(5*t);
+        x=r*sin(2*t);y=-r*cos(2*t);z=sin(5*t);
+      }
+      if(mode===2){x=2.75*sin(t);y=1.55*sin(2*t);z=cos(t)*1.25}
+      const rot=[.1,-.18,-.21][mode],tilt=[0,.015,.3][mode];
+      const xx=x*cos(rot)-y*sin(rot),yy=y*cos(rot)+x*sin(rot);
+      return [xx,yy*cos(tilt)-z*sin(tilt),z*cos(tilt)+yy*sin(tilt)];
+    }
+    const knots=Array.from({length:parts},(_,i)=>curve(i*tau/parts));
+    const extent=axis=>{
+      const v=knots.map(point=>point[axis]),lo=Math.min(...v),hi=Math.max(...v);
+      return [(lo+hi)/2,hi-lo];
+    };
+    const [cx,w]=extent(0),[cy,h]=extent(1);
+    const points=knots.map(([x,y,z])=>[395+(x-cx)*(593-width*2)/w,248+(y-cy)*(451-width*2)/h,z]);
+    const path=points.map(([x,y,z],i)=>{
+      const before=points[(i+parts-1)%parts],after=points[(i+1)%parts];
+      const vx=after[0]-before[0],vy=after[1]-before[1],len=Math.hypot(vx,vy);
+      const nx=-vy/len, ny=vx/len;
+      const radius=width*(1+.077*z);
+      return {x,y,z,nx,ny,radius,index:i,at:u=>[x+radius*nx*u,y+radius*ny*u]};
+    });
+    const dark=night?['#3f79d7','#167473','#9e4b38'][mode]:['#0d348c','#0c4f61','#932e17'][mode];
+    const mid=night?['#71b6fd','#67d6c4','#ffa157'][mode]:['#346be3','#139394','#e36533'][mode];
+    const pale=['#e5f2ff','#e9fffb','#ffedda'][mode],white=night?'#edfcff':'#fbfcff';
+    const fibers=mode===1?16:23;
+    const sorted=[...path].sort((a,b)=>a.z-b.z);
+    for(const p of sorted){
+      const q=path[(p.index+1)%parts];
+      const start=p.at(-1),end=p.at(1),wave=sin(p.index/parts*tau*3+.45);
+      const highlight=.44+.19*wave;
+      const g=gradient(c,start,end,[[0,dark],[.12,mid],[highlight,white],[.74,pale],[.91,mid],[1,dark]]);
+      const offsetX=p.ny,offsetY=-p.nx;
+      c.beginPath();
+      for(const [j,[x,y]] of [start,q.at(-1),q.at(1),end].entries()){
+        const amount=j===0||j===3?-.58:.58;
+        c[j?'lineTo':'moveTo'](x+offsetX*amount,y+offsetY*amount);
+      }
+      c.closePath();c.fillStyle=g;c.fill();
+      if(p.index%4===0){
+        line(c,[start,end],night?'#13438366':'#2655b03b',.78);
+      }
+      for(let i=0;i<=fibers;i++){
+        const u=-cos(pi*i/fibers),a=p.at(u),b=q.at(u);
+        const f=i/fibers;
+        let ink=i===0||i===fibers?dark:(f<.16||f>.83?pale+'bd':(night?dark+'dc':['#164ec2ce','#006864ce','#bd4825ce'][mode]));
+        if(i===Math.round(fibers*.25)&&mode===1)ink='#ff7826';
+        line(c,[a,b],ink,i%5===0?1.46:.92);
+      }
+    }
+  }
+  function seal(c) {
+    c.fillStyle=gradient(c,[0,0],[860,500],[[0,'#f0f7ff'],[1,'#bfd9ff']]);c.fillRect(0,0,860,500);
+    grid(c,860,500,'#2f75bc4a',20);
+    c.save();c.translate(435,250);c.rotate(-.27);
+    c.scale(1.35,1);
+    for(const r of [178,182,248,254,298,302,337,341,392])oval(c,0,0,r,r,0,'#194eab5c');
+    ring(c,0,0,267,216,9,'#23539bc7');
+    for(let i=0;i<52;i++){
+      const a=tau*i/52, pts=[];
+      for(let j=0;j<=720;j++){
+        const p=tau*j/720;
+        const r=182+42*sin(9*p+a)+56*cos(3*p-a);
+        pts.push([r*cos(p),r*sin(p)]);
+      }
+      line(c,pts,i%6===0?'#1c3d99':'#1c60cdb8',i%6===0?1.9:1.1);
+    }
+    for(let j=0;j<44;j++){
+      const pts=[];
+      for(let i=0;i<=360;i++){
+        const p=i*tau/360, r=58+20*cos(11*p+tau*j/44)+10*sin(4*p);
+        pts.push([r*cos(p),r*sin(p)]);
+      }
+      line(c,pts,'#124498ba',1);
+    }
+    dot(c,0,0,14,'#fa6a33');oval(c,0,0,21,21,0,'#fa6a33',1.6);c.restore();
+  }
+  function identity(c){
+    c.fillStyle=gradient(c,[0,500],[860,0],[[0,'#09293b'],[.58,'#0b4c58'],[1,'#11666e']]);c.fillRect(0,0,860,500);
+    grid(c,860,500,'#8df5e552',19);
+    for(const x of [134,726])for(const y of [62,438]){
+      line(c,[[x+(x<400?35:-35),y],[x,y],[x,y+(y<200?35:-35)]],'#bbefe5c9',2.4);
+    }
+    c.save();c.translate(435,234);c.rotate(.34);c.scale(1.28,1.02);
+    for(let i=1;i<31;i++){
+      const radius=8.1*i,pts=[];
+      for(let j=0;j<=470;j++){
+        const a=j/470*tau-.08,r=radius*(1+.036*sin(a*3+i*.16)+.012*cos(a*5+i*.24));
+        const x=-r*cos(a)+14*cos(i*.14),y=-r*1.14*sin(a);
+        const y2=y>0?y*(1.2+1.7*Math.pow(Math.abs(cos(a)),1.5)):y;
+        pts.push([x+.055*y2+13*sin(y2/68+i/11),y2-9*sin(x/43)]);
+        if((i%4===1&&j===i*13%211+25)||(i%3===0&&j===280+i*3))pts.push(null);
+      }
+      let segment=[];
+      for(let j=0;j<pts.length;j++){
+        const p=pts[j];
+        if(!p||j===pts.length-1||j===236||j===352){
+          if(segment.length>1)line(c,segment,i===9&&j===236?'#ffb373':i<24?'#a9f3e6':'#76c6c594',i===9?3.8:3.1);
+          segment=[];j+=j===352?13:6;continue;
+        }
+        segment.push(p);
+      }
+    }
+    for(const [x,y] of [[-90,-33],[121,-85],[56,94]]){
+      dot(c,x,y,6.5,'#ffad63');oval(c,x,y,12,14,0,'#ffb977',1.5);
+    }
+    c.restore();
+  }
+  function exchange(c){
+    c.fillStyle='#faf0e1';c.fillRect(0,0,860,500);
+    grid(c,860,500,'#91510b51',20);
+    for(const y of [68,250,432])line(c,[[0,y],[860,y]],'#9a60383f',1);
+    for(const x of [124,736]){
+      ring(c,x,250,125,112,7,'#b7805677');oval(c,x,250,160,160,0,'#ca8f6291');
+      oval(c,x,250,194,194,0,'#d69e7361');
+    }
+    for(const d of [1,-1]){
+      for(let i=0;i<46;i++){
+        const pts=[];
+        for(let j=0;j<=310;j++){
+          const u=j/310;
+          const x=u*1030-85, base=(x-124)/612;
+          const v=d*((90+i*2.7)*sin(tau*base)+34*sin(3*pi*base)*sin(i/26));
+          pts.push([x,250+v]);
+        }
+        line(c,pts,d===1?'#f16c33ca':'#0d597cbd',i%5===0?2.55:1.38);
+      }
+    }
+    for(const x of [124,736]){
+      dot(c,x,250,24,'#fff6e7');dot(c,x,250,13,x===124?'#104f80':'#eb6126');
+      oval(c,x,250,27,27,0,'#8d4c26',1.35);
+    }
+  }
+  function cover(canvas,kind){
+    const c=paper(canvas,860,500);
+    const draw={seal,identity,protocol:exchange,city:seal,relief:identity,clock:exchange};
+    (Object.hasOwn(draw,kind)?draw[kind]:seal)(c);
+  }
+  return {knot,cover};
+})();
+
+
+  
+const labels = {
+  home:["首页","Home"],research:["研究方向","Research"],journal:["标准笔记","Reading notes"],about:["关于我","About"],
+  display:["研究方向显示方式","Research layout"],grid:["网格视图","Grid view"],list:["列表视图","List view"],
+  hello:["你好，我是","Hello, I’m "], cv:["学术简介","Research profile"], contact:["联系我","Contact"],
+  navigation:["主导航","Main navigation"], language:["Switch to English","切换为中文"],lang:["EN","中文"],
+  menu:["导航菜单","Navigation menu"],skip:["跳到正文","Skip to content"],
+  scenes:["切换数学插图","Switch mathematical illustration"], close:["关闭","Close"],top:["回到顶部","Back to top"],
+  night:["切换到深色主题","Use dark theme"],day:["切换到浅色主题","Use light theme"],
+  copy:["复制邮箱","Copy email"],mail:["写邮件","Write email"],copied:["邮箱已复制","Email copied"],
+  manual:["请选中上方邮箱地址手动复制。","Select the email address above to copy it."],
+  print:["打印或保存为 PDF","Print or save as PDF"],interests:["研究兴趣","Interests"],
+  source:["阅读标准原文","Read the standard"]
+};
+const scenes=[["三叶结","Trefoil knot"],["五叶结","Cinquefoil knot"],["双环曲线","Figure-eight curve"]];
+const $=id=>document.getElementById(id);
+const all=(selector,root=document)=>[...root.querySelectorAll(selector)];
+const svg=name=>'<svg aria-hidden="true"><use href="#icon-'+name+'"/></svg>';
+const esc=value=>String(value).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const tag=(elem,value,cls='')=>'<'+elem+' class="'+cls+'">'+esc(value)+'</'+elem+'>';
+const paragraphs=a=>a.map(p=>tag('p',t(p))).join('');
+let lang=0,night=false,scene=0;
+const t=pair=>pair[lang]||pair[0];
+const L=key=>t(labels[key]);
+function getPref(key){try{return localStorage.getItem('profile-'+key)}catch{return null}}
+function setPref(key,v){try{localStorage.setItem('profile-'+key,v)}catch{}}
+const label=(b,txt)=>{b.setAttribute('aria-label',txt);b.title=txt};
+lang=getPref('lang')==='en'?1:0;
+night=getPref('theme')==='night';
+const github=/^[a-zA-Z0-9-]{1,39}$/.test(profile.github || '')?profile.github:'';
+const mail=profile.email.trim();
+function sourceURL(url){
+  try{const u=new URL(url);return u.protocol==='https:'?u.href:''}catch{return ''}
+}
+const images=new Map();
+function paint(canvas,kind){
+  const known=images.get(kind);
+  if(known){canvas.getContext('2d').drawImage(known,0,0,canvas.width,canvas.height);return}
+  Art.cover(canvas,kind);images.set(kind,canvas);
+}
+function drawHero(repaint=true){
+  all('[data-scene]').forEach((b,i)=>{
+    b.setAttribute('aria-pressed',String(i===scene));label(b,t(scenes[i]));
+  });
+  $('knot').setAttribute('aria-label',t(scenes[scene]));
+  if(repaint)Art.knot($('knot'),scene,night);
+}
+function useTheme(){
+  document.documentElement.dataset.theme=night?'night':'day';
+  document.querySelector('meta[name=theme-color]').content=night?'#0c1728':'#fbfcfa';
+  $('theme').innerHTML=svg(night?'sun':'moon');
+  label($('theme'),L(night?'day':'night'));
+}
+function populate(repaint=true) {
+  document.documentElement.lang=lang?'en':'zh-CN';
+  document.title=t(profile.name)+' · '+t(profile.field);
+  document.querySelector('meta[name=description]').content=t(profile.intro);
+  all('[data-text]').forEach(el=>el.textContent=L(el.dataset.text));
+  all('[data-label]').forEach(el=>label(el,L(el.dataset.label)));
+  $('nameplate').textContent=profile.name[1]||profile.name[0];
+  $('name').textContent=t(profile.name);$('field').textContent=t(profile.field);
+  $('greeting').classList.toggle('long',t(profile.name).length>2);
+  $('bio').textContent=t(profile.intro);
+  $('story').textContent=t(profile.about);$('invitation').textContent=t(profile.invitation);
+  $('email').textContent=mail;
+  document.querySelector('[data-open="contact"]').hidden=!mail;
+  $('account').textContent='GitHub / '+github;
+  for(const a of all('[data-github]')){
+    a.hidden=!github;
+    if(github)a.href='https://github.com/'+github;
+  }
+  $('copyright').textContent='© '+new Date().getFullYear()+' '+t(profile.name);
+  useTheme();
+  $('projects').innerHTML=profile.projects.map((p,i)=>
+    '<button class="project" data-open="project" data-index="'+i+'"><span class="cover">'+
+    '<canvas width="860" height="500" aria-hidden="true"></canvas></span><span class="project-copy">'+
+    '<span class="project-title">'+esc(t(p.title))+svg('more')+'</span>'+
+    tag('span',t(p.summary),'summary')+'</span></button>').join('');
+  $('notes').innerHTML=profile.notes.map((n,i)=>
+    '<button class="note-entry" data-open="note" data-index="'+i+'">'+tag('span',n.date,'standard')+
+    tag('span',t(n.title),'note-title')+svg('book')+'</button>').join('');
+  drawHero(repaint);
+  all('.cover canvas').forEach((el,i)=>paint(el,profile.projects[i].art));
+  updateNav();
+}
+function showArticle(kind,index) {
+  const item=(kind==='project'?profile.projects:profile.notes)[index];
+  let title='', meta='', body='', commands='';
+  const action=(id,icon,txt,cls='')=>'<button id="'+id+'" class="btn '+cls+'">'+svg(icon)+esc(L(txt))+'</button>';
+  if(kind==='project'){
+    title=t(item.title);meta=t(item.category)+(item.year?'  /  '+item.year:'');
+    body='<canvas width="860" height="500" aria-hidden="true"></canvas>'+paragraphs(item.paragraphs);
+  }else if(kind==='note'){
+    title=t(item.title);meta=L('journal')+'  /  '+item.date;body=paragraphs(item.paragraphs);
+    const url=sourceURL(item.url);
+    if(url) commands='<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(L('source'))+' · '+esc(item.date)+svg('out')+'</a>';
+  }else if(kind==='contact'){
+    title=L('contact');meta=t(profile.name);
+    body=tag('p',t(profile.invitation))+'<p><strong id="address">'+esc(profile.email)+'</strong></p>';
+    commands=action('copy','copy','copy','primary');
+    if(mail){
+      commands+='<a class="btn" href="mailto:'+esc(profile.email)+'">'+svg('mail')+esc(L('mail'))+'</a>';
+    }
+  }else{
+    meta=L('cv');title=t(profile.name)+(lang||!profile.name[1]?'':' / '+profile.name[1]);
+    body=tag('p',[t(profile.field),mail,github?'github.com/'+github:''].filter(Boolean).join('  ·  '))+tag('h3',L('interests'))+tag('p',t(profile.interests))+
+      tag('h3',L('about'))+tag('p',t(profile.about))+tag('h3',L('research'))+
+      profile.projects.map(p=>'<p>'+tag('strong',(p.year?p.year+'  ·  ':'')+t(p.title))+'<br>'+esc(t(p.summary))+'</p>').join('');
+    commands=action('print','print','print','primary');
+  }
+  $('reader').dataset.kind=kind;
+  $('article').innerHTML=tag('div',meta,'reading-meta')+'<h2 id="reader-title" class="article-title">'+esc(title)+'</h2>'+
+    '<div class="article-body">'+body+'</div>'+
+    (commands?'<div class="actions">'+commands+'</div>':'')+'<p id="status" role="status"></p>';
+  if(kind==='project')paint($('article').querySelector('canvas'),item.art);
+  $('reader').showModal();$('reader').scrollTop=0;
+  if($('print'))$('print').onclick=()=>window.print();
+  if($('copy'))$('copy').onclick=async()=>{
+    const status=$('status');let ok=false;
+    try{await navigator.clipboard.writeText(profile.email);ok=true}catch{
+      try{
+        const addr=$('address'),sel=getSelection(),range=document.createRange();
+        range.selectNodeContents(addr);sel.removeAllRanges();sel.addRange(range);
+        ok=document.execCommand('copy');if(ok)sel.removeAllRanges();
+      }catch{}
+    }
+    status.textContent=L(ok?'copied':'manual');
+  };
+}
+function menu(open){
+  $('menu').setAttribute('aria-expanded',String(open));$('nav').classList.toggle('open',open);
+  $('menu').innerHTML=svg(open?'x':'menu');
+}
+function view(mode){
+  $('projects').classList.toggle('list',mode==='list');
+  all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.view)));
+}
+const navLinks=all('nav a'),sections=all('main section'),header=document.querySelector('header');
+function updateNav(){
+  const bottom=innerHeight+scrollY>=document.documentElement.scrollHeight-3;
+  let current=0;
+  sections.forEach((section,i)=>{if(section.getBoundingClientRect().top<=header.offsetHeight+innerHeight*.22)current=i});
+  if(bottom){
+    const active=sections.findIndex(s=>'#'+s.id===location.hash&&s.getBoundingClientRect().top>=header.offsetHeight-4);
+    current=active>0?active:sections.length-1;
+  }
+  header.classList.toggle('stuck',scrollY>3);
+  navLinks.forEach((el,i)=>{
+    if(i===current)el.setAttribute('aria-current','location');else el.removeAttribute('aria-current');
+  });
+}
+addEventListener('scroll',updateNav,{passive:true});
+addEventListener('hashchange',updateNav);
+addEventListener('resize',()=>{if(innerWidth>750)menu(false);updateNav()});
+$('menu').onclick=()=>menu(!$('nav').classList.contains('open'));
+$('theme').onclick=()=>{night=!night;setPref('theme',night?'night':'day');useTheme();drawHero()};
+$('language').onclick=()=>{lang=1-lang;setPref('lang',lang?'en':'zh');populate(false)};
+$('reader').querySelector('.dismiss').onclick=()=>$('reader').close();
+$('reader').onclick=ev=>{if(ev.target===$('reader'))$('reader').close()};
+document.addEventListener('click',ev=>{
+  if(!ev.composedPath().includes($('menu'))&&$('nav').classList.contains('open'))menu(false);
+  const b=ev.target.closest('button');
+  if(!b)return;
+  if(b.dataset.scene){scene=Number(b.dataset.scene);drawHero()}
+  if(b.dataset.view){view(b.dataset.view);setPref('layout',b.dataset.view)}
+  if(b.dataset.open)showArticle(b.dataset.open,Number(b.dataset.index||0));
+});
+document.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'&&$('nav').classList.contains('open')){menu(false);$('menu').focus()}
+});
+view(getPref('layout')||'grid');populate();
+
+
+  </script>
+</body>
+</html>
