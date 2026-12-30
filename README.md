@@ -1,2 +1,2 @@
-# skl-521.github.io
+# skl.github.io
 Personal Academic Homepage
